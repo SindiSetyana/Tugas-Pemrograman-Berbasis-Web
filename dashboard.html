@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Utama - Pemesanan Bahan Ajar UT</title>
+    <link rel="stylesheet" href="css/dashboard.css"> 
+    <script src="data.js"></script> 
+</head>
+<body>
+
+    <div class="header-container">
+        <h1 id="greetingMessage">Halo! Selamat datang di Sistem Pemesanan Bahan Ajar.</h1>
+        <p id="userInfo">Anda login sebagai...</p>
+    </div>
+
+    <div class="main-menu">
+        
+        <div class="menu-card">
+            <h3>&#128218; Informasi Bahan Ajar</h3>
+            <a href="bahanajar.html">Lihat Daftar Stok Bahan Ajar</a>
+        </div>
+
+        <div class="menu-card">
+            <h3>&#128666; Tracking Pengiriman</h3>
+            <a href="tracking.html">Cek Status Pengiriman DO</a>
+        </div>
+
+        <div class="menu-card">
+            <h3>&#128196; Histori Transaksi</h3>
+            <a href="histori.html">Lihat Riwayat Pemesanan</a>
+        </div>
+
+        <div class="menu-card">
+            <h3>&#128202; Laporan</h3>
+            <div class="submenu">
+                <a href="laporan_monitoring.html">Monitoring Progress DO Bahan Ajar</a>
+                <a href="laporan_rekap.html">Rekap Bahan Ajar</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Logika diasumsikan user pertama di dataPengguna adalah user yang sedang login
+        const loggedInUser = dataPengguna[0]; // Rina Wulandari (contoh)
+
+        // Fungsi untuk menampilkan greeting berdasarkan waktu lokal
+        function displayGreeting() {
+            const date = new Date();
+            const hour = date.getHours();
+            let greeting;
+
+            if (hour >= 4 && hour < 11) {
+                greeting = "Selamat Pagi"; // 04:00 - 10:59
+            } else if (hour >= 11 && hour < 15) {
+                greeting = "Selamat Siang"; // 11:00 - 14:59
+            } else if (hour >= 15 && hour < 18) {
+                greeting = "Selamat Sore"; // 15:00 - 17:59
+            } else {
+                greeting = "Selamat Malam"; // 18:00 - 03:59
+            }
+
+            const userName = loggedInUser ? loggedInUser.nama : "Pengguna";
+            const userRole = loggedInUser ? loggedInUser.role : "Unknown Role";
+            
+            // Tampilkan greeting
+            document.getElementById('greetingMessage').textContent = 
+                `${greeting}, ${userName}!`;
+            
+            // Tampilkan info user
+            document.getElementById('userInfo').textContent = 
+                `Anda login sebagai ${userRole} (${loggedInUser.lokasi}).`;
+        }
+
+        // Jalankan fungsi saat halaman dimuat
+        displayGreeting();
+    </script>
+</body>
+</html>

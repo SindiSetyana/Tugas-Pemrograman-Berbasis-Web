@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Delivery Order (DO)</title>
+        <link rel="stylesheet" href="css/pengiriman.css"> 
+    <script src="data.js"></script> 
+   
+</head>
+<body>
+
+    <div class="container">
+        <h1>Tracking Delivery Order (DO) Bahan Ajar</h1>
+        
+        <div class="search-form">
+            <input type="text" id="doInput" placeholder="Masukkan Nomor Delivery Order (misal: 2023001234)">
+            <button onclick="searchTracking()">Cari</button>
+        </div>
+
+        <div id="resultCard">
+            </div>
+
+        <div id="detailPerjalanan">
+            </div>
+
+    </div>
+
+    <script>
+        function searchTracking() {
+            const doNumber = document.getElementById('doInput').value.trim();
+            const resultCard = document.getElementById('resultCard');
+            const detailPerjalanan = document.getElementById('detailPerjalanan');
+            
+            // Sembunyikan hasil sebelumnya
+            resultCard.style.display = 'none';
+            detailPerjalanan.innerHTML = '';
+            
+            if (typeof dataTracking === 'undefined') {
+                resultCard.innerHTML = '<h2>Error!</h2><p>Gagal memuat data tracking dari data.js.</p>';
+                resultCard.style.display = 'block';
+                return;
+            }
+
+            const data = dataTracking[doNumber];
+
+            if (data) {
+                // --- Data Ditemukan: Tampilkan Detail Utama ---
+                resultCard.style.display = 'block';
+                
+                let progressBarClass = 'status-0';
+                let progressWidth = '10%'; 
+                
+                if (data.status === 'Dikirim') {
+                    progressBarClass = 'status-2'; // Hijau (Selesai/Terkirim)
+                    progressWidth = '100%';
+                } else if (data.status === 'Dalam Perjalanan') {
+                    progressBarClass = 'status-1'; // Kuning (Di Proses)
+                    progressWidth = '60%';
+                }
+                
+                // Konten Detail Utama (menggunakan Grid)
+                resultCard.innerHTML = `
+                    <h2>Tracking DO: ${data.nomorDO}</h2>
+                    <div class="detail-grid">
+                        <div class="detail-item"><span>Nama Mahasiswa:</span> <strong>${data.nama}</strong></div>
+                        <div class="detail-item"><span>Ekspedisi:</span> <strong>${data.ekspedisi}</strong></div>
+                        <div class="detail-item"><span>Tanggal Kirim:</span> <strong>${data.tanggalKirim}</strong></div>
+                        <div class="detail-item"><span>Jenis Paket:</span> <strong>${data.paket}</strong></div>
+                        <div class="detail-item"><span>Total Pembayaran:</span> <strong>${data.total}</strong></div>
+                    </div>
+
+                    <h3>Status Pengiriman: ${data.status}</h3>
+                    <div class="progress-container">
+                        <div class="progress-bar ${progressBarClass}" style="width: ${progressWidth};">
+                            ${data.status}
+                        </div>
+                    </div>
+                `;
+
+                // --- Tampilkan Detail Perjalanan dalam TABEL ---
+                if (data.perjalanan && data.perjalanan.length > 0) {
+                    let tableHTML = '<h3>Detail Perjalanan (Riwayat)</h3>';
+                    tableHTML += '<table class="tracking-table">';
+                    tableHTML += '<thead><tr><th>Waktu</th><th>Keterangan</th></tr></thead>';
+                    tableHTML += '<tbody>';
+                    
+                    // Looping dan masukkan data ke baris tabel
+                    data.perjalanan.forEach(step => {
+                        tableHTML += `<tr>
+                            <td>${step.waktu}</td>
+                            <td>${step.keterangan}</td>
+                        </tr>`;
+                    });
+
+                    tableHTML += '</tbody></table>';
+                    detailPerjalanan.innerHTML = tableHTML;
+                } else {
+                    detailPerjalanan.innerHTML = '<h3>Detail Perjalanan</h3><p>Riwayat perjalanan belum tersedia.</p>';
+                }
+
+
+            } else {
+                // --- Data Tidak Ditemukan ---
+                resultCard.innerHTML = `
+                    <h2>DO Tidak Ditemukan!</h2>
+                    <p>Nomor Delivery Order **${doNumber}** tidak ditemukan dalam sistem.</p>
+                    <div class="progress-container">
+                        <div class="progress-bar status-0" style="width: 100%;">
+                            Pencarian Gagal
+                        </div>
+                    </div>
+                `;
+                resultCard.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Stok Bahan Ajar</title>
+        <link rel="stylesheet" href="css/stok.css">
+    <script src="data.js"></script> 
+  
+</head>
+<body onload="renderStokTable()">
+
+    <div class="container">
+        <h1>Informasi Stok Bahan Ajar Universitas Terbuka</h1>
+        
+        <table id="stokTable" class="stok-table">
+            <thead>
+                 <div class="add-form-container">
+            <h2>Tambah Stok Baru</h2>
+            <div class="input-group">
+                <input type="text" id="inputLokasi" placeholder="Kode Lokasi (misal: 0TMP01)">
+                <input type="text" id="inputKode" placeholder="Kode Barang (misal: ASIP4301)">
+                <input type="text" id="inputNama" placeholder="Nama Barang">
+                <input type="text" id="inputJenis" placeholder="Jenis (misal: BMP)">
+                <input type="number" id="inputEdisi" placeholder="Edisi" min="1">
+                <input type="number" id="inputStok" placeholder="Jumlah Stok" min="0">
+            </div>
+            <button class="add-button" onclick="addNewStok()">Tambah Stok</button>
+        </div>
+                <tr>
+                    <th>Cover</th>
+                    <th>Kode Lokasi</th>
+                    <th>Kode Barang</th>
+                    <th>Nama Barang</th>
+                    <th>Jenis</th>
+                    <th>Edisi</th>
+                    <th>Stok</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+
+       
+
+    </div>
+
+    <script>
+        // Fungsi untuk merender tabel dari dataBahanAjar
+        function renderStokTable() {
+            const tbody = document.getElementById('stokTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = ''; // Kosongkan tabel sebelum merender
+
+            // Pastikan dataBahanAjar tersedia
+            if (typeof dataBahanAjar === 'undefined' || dataBahanAjar.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Data bahan ajar tidak ditemukan.</td></tr>';
+                return;
+            }
+
+            dataBahanAjar.forEach(item => {
+                const row = tbody.insertRow();
+                
+                // 1. Kolom Cover (Gambar Buku)
+                const coverCell = row.insertCell();
+                const coverImg = document.createElement('img');
+                // Menggunakan placeholder jika gambar tidak ada/path salah
+                coverImg.src = item.cover || 'img/placeholder_book.jpg'; 
+                coverImg.alt = item.namaBarang;
+                coverImg.className = 'cover-img';
+                coverCell.appendChild(coverImg);
+
+                // 2. Kolom lainnya
+                row.insertCell().textContent = item.kodeLokasi;
+                row.insertCell().textContent = item.kodeBarang;
+                row.insertCell().textContent = item.namaBarang;
+                row.insertCell().textContent = item.jenisBarang;
+                row.insertCell().textContent = item.edisi;
+                row.insertCell().textContent = item.stok.toLocaleString('id-ID'); // Format angka stok
+            });
+        }
+
+        // Fungsi untuk menambahkan baris stok baru
+        function addNewStok() {
+            // 1. Ambil nilai dari input fields
+            const inputLokasi = document.getElementById('inputLokasi').value.trim();
+            const inputKode = document.getElementById('inputKode').value.trim();
+            const inputNama = document.getElementById('inputNama').value.trim();
+            const inputJenis = document.getElementById('inputJenis').value.trim();
+            const inputEdisi = parseInt(document.getElementById('inputEdisi').value);
+            const inputStok = parseInt(document.getElementById('inputStok').value);
+
+            // 2. Validasi Input (sederhana)
+            if (!inputLokasi || !inputKode || !inputNama || !inputJenis || isNaN(inputEdisi) || isNaN(inputStok)) {
+                alert("Mohon lengkapi semua kolom input dengan benar.");
+                return;
+            }
+
+            // 3. Buat objek data baru
+            const newItem = {
+                kodeLokasi: inputLokasi,
+                kodeBarang: inputKode,
+                namaBarang: inputNama,
+                jenisBarang: inputJenis,
+                edisi: inputEdisi,
+                stok: inputStok,
+                cover: 'img/new_book_placeholder.jpg' // Placeholder untuk stok baru
+            };
+
+            // 4. Tambahkan item baru ke array global (dataBahanAjar)
+            // DALAM APLIKASI NYATA, langkah ini akan diganti dengan pemanggilan API ke server.
+            dataBahanAjar.push(newItem);
+
+            // 5. Render ulang tabel untuk menampilkan data baru
+            renderStokTable();
+
+            // 6. Bersihkan input fields
+            document.getElementById('inputLokasi').value = '';
+            document.getElementById('inputKode').value = '';
+            document.getElementById('inputNama').value = '';
+            document.getElementById('inputJenis').value = '';
+            document.getElementById('inputEdisi').value = '';
+            document.getElementById('inputStok').value = '';
+
+            alert(`Stok Bahan Ajar "${inputNama}" berhasil ditambahkan.`);
+        }
+    </script>
+</body>
+</html>
